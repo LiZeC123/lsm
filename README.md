@@ -20,7 +20,7 @@
 amd64 / arm64），解压后把二进制放进 `PATH`：
 
 ```sh
-VERSION=v0.1.0
+VERSION=v1.0.0
 OS=linux        # linux | darwin
 ARCH=amd64      # amd64 | arm64
 
@@ -35,7 +35,7 @@ lsm version
 
 ### 用 Go 安装
 
-需要 **Go 1.24 或更高版本**（原因见下文「设计说明」：Go 1.22 生成的 macOS 二进制无法被新版 `dyld` 加载）。
+需要 **Go 1.24 或更高版本**
 
 ```sh
 go install github.com/LiZeC123/lsm@latest
@@ -46,7 +46,7 @@ go install github.com/LiZeC123/lsm@latest
 ```sh
 git clone https://github.com/LiZeC123/lsm.git
 cd lsm
-go build -o lsm .
+go build
 ```
 
 ---
@@ -86,17 +86,17 @@ Service 'web' deleted.
 
 ## 命令
 
-| 命令                 | 说明                                       |
-| -------------------- | ------------------------------------------ |
-| `lsm start <name>`   | 启动指定服务                               |
-| `lsm stop <name>`    | 停止指定服务（停止未运行的服务也算成功）   |
-| `lsm restart <name>` | 重启指定服务；未运行则直接启动             |
-| `lsm run <name>`     | 在前台运行服务，输出直接显示（临时调试用） |
-| `lsm ps`             | 列出所有服务的运行状态                     |
-| `lsm ls`             | 列出所有已配置的服务                       |
-| `lsm add <name>`     | 交互式添加服务，只需再输入命令与工作目录   |
-| `lsm update <name>`  | 交互式修改服务的命令或工作目录             |
-| `lsm del <name>`     | 删除服务配置（`--force` 会先停止再删除）   |
+| 命令                 | 说明                                             |
+| -------------------- | ------------------------------------------------ |
+| `lsm start <name>`   | 启动指定服务                                     |
+| `lsm stop <name>`    | 停止指定服务（停止未运行的服务也算成功）         |
+| `lsm restart <name>` | 重启指定服务；未运行则直接启动                   |
+| `lsm run <name>`     | 在前台运行服务，输出直接显示                     |
+| `lsm ps`             | 列出所有服务的运行状态                           |
+| `lsm ls`             | 列出所有已配置的服务                             |
+| `lsm add <name>`     | 交互式添加服务，只需再输入命令与工作目录         |
+| `lsm update <name>`  | 交互式修改服务的命令或工作目录                   |
+| `lsm del <name>`     | 删除服务配置（`--force` 会先停止再删除）         |
 | `lsm version`        | 打印版本、git 修订与构建时间（`--version` 等价） |
 
 全局参数：`--config <path>`。
@@ -129,17 +129,17 @@ Service 'web' updated.
 
 ### 前台调试
 
-`lsm run <name>` 在配置的 `work_dir` 中通过系统 shell 直接运行服务的命令，并把
-stdin / stdout / stderr 接到当前终端。`lsm` 自身不输出任何内容，进程结束后退出码
-就是该命令的退出码，因此它等价于手工执行这条命令，适合临时查看日志或调试：
+`lsm run <name>` 在配置的 `work_dir` 中通过系统 shell 直接运行服务的命令，并把 stdin / stdout / stderr 接到当前终端。
+`lsm` 自身不输出任何内容，进程结束后退出码就是该命令的退出码，因此它等价于手工执行这条命令，适合临时查看日志或调试，或者直接运行一个配置好的复杂指令：
 
 ```sh
 $ lsm run web
 Listening on http://127.0.0.1:3000
 ```
 
-它不写 PID 文件，也不会检查或影响由 `lsm start` 启动的后台实例；Ctrl+C 的语义与
-直接运行命令相同。
+它不写 PID 文件，也不会检查或影响由 `lsm start` 启动的后台实例；Ctrl+C 的语义与直接运行命令相同。
+
+> 实际上也可以用来把一些参数复杂的指令配置到`lsm`之中, 从而可以用一个短的名字调用它们, 达到一行命令的脚本效果
 
 ---
 
@@ -166,13 +166,13 @@ services:
 
 字段规则：
 
-| 字段       | 规则                                                            |
-| ---------- | --------------------------------------------------------------- |
-| 服务名     | 唯一，大小写敏感，匹配 `^[A-Za-z0-9_-]+$`，长度 1–64            |
-| `command`  | 非空，原样存储并交给系统 shell                                  |
-| `work_dir` | 非空，绝对路径，写回时统一转换为正斜杠；目录是否存在由命令负责  |
+| 字段       | 规则                                                           |
+| ---------- | -------------------------------------------------------------- |
+| 服务名     | 唯一，大小写敏感，匹配 `^[A-Za-z0-9_-]+$`，长度 1–64           |
+| `command`  | 非空，原样存储并交给系统 shell                                 |
+| `work_dir` | 非空，绝对路径，写回时统一转换为正斜杠；目录是否存在由命令负责 |
 
-配置文件可以直接手改。`lsm` 写回时使用 `gopkg.in/yaml.v3` 序列化，**不保留注释**，并采用原子写入（临时文件 + `fsync` + `rename`），进程崩溃不会导致配置被截断。
+配置文件不建议直接手改。`lsm` 写回时使用 `gopkg.in/yaml.v3` 序列化，**不保留注释**，并采用原子写入（临时文件 + `fsync` + `rename`），进程崩溃不会导致配置被截断。
 
 路径答案可以写相对路径，`lsm add <name>` 会把它解析成绝对路径再存储。
 
@@ -240,7 +240,7 @@ PID 文件位于配置文件同级的 `run/` 子目录（权限 `0700`，文件�
 
 ## 设计说明与已知限制
 
-- **启动后存活确认窗口为 150ms。** 命令经由 shell 启动，所以「可执行文件不存在」不会让启动失败，只会让 shell 立刻退出。`lsm` 在 `Start()` 后等待 150ms 再检查进程是否存活，若已退出则视为启动失败（退出码 8）且不写 PID 文件。因此**执行完就退出的「一次性任务」不适合用 `lsm` 管理**。
+- **启动后存活确认窗口为 150ms。** 命令经由 shell 启动，所以「可执行文件不存在」不会让启动失败，只会让 shell 立刻退出。`lsm` 在 `Start()` 后等待 150ms 再检查进程是否存活，若已退出则视为启动失败（退出码 8）且不写 PID 文件。因此**执行完就退出的「一次性任务」适合用 `lsm run` 直接执行**。
 - **停止方式是强力的。** Unix 上向进程组发送 `SIGTERM`，最多等待 10 秒后升级为 `SIGKILL`；Windows 上直接 `taskkill /PID <pid> /T /F`（detached 控制台进程没有可接收 `WM_CLOSE` 的窗口）。
 - **PID 复用保护。** 记录的 PID 可能被系统回收给无关进程。Unix 上 `lsm` 只对「PGID 等于 PID」的进程组发信号（`Setsid` 保证自己启动的进程一定满足），Windows 上会比较 `GetProcessTimes` 得到的创建时间；两者不成立时按「未运行」处理，绝不误杀。
 - **不做日志收集。** 后台服务的标准流全部丢弃。需要日志请让命令自己重定向，例如 `command: './server >> /var/log/web.log 2>&1'`；只想临时看输出可以用 `lsm run <name>` 在前台运行。
@@ -261,7 +261,7 @@ go build ./...     # 构建
 gofmt -l .         # 格式检查
 
 # 打包全部平台的发布产物到 dist/（README、LICENSE、SHA256SUMS 一并生成）
-./scripts/build-release.sh v0.1.0
+./scripts/build-release.sh v1.0.0
 ```
 
 CI（`.github/workflows/ci.yml`）在 `ubuntu-latest`、`macos-latest`、`windows-latest` 上运行
@@ -271,5 +271,3 @@ CI（`.github/workflows/ci.yml`）在 `ubuntu-latest`、`macos-latest`、`window
 给 `v*` 打 tag 会触发 `.github/workflows/release.yml`：先跑一遍 vet 与全部测试，通过后构建
 六个平台的压缩包、校验 SHA256SUMS、用真实二进制确认 `-ldflags` 注入的版本号正确，最后创建
 GitHub Release。
-
-技术方案见 [dev.md](dev.md)。

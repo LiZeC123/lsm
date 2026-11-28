@@ -3,7 +3,7 @@
 本文件记录 lsm 的所有重要变更，格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
-## [Unreleased]
+## [1.0.0] - 2026-11-28
 
 ### Added
 
@@ -31,7 +31,6 @@
 
 ## [0.1.0]
 
-首个版本，实现 dev.md 中的 M1–M6 里程碑。
 
 ### Added
 
@@ -74,7 +73,3 @@
 - 执行完立即退出的「一次性任务」不适合用 lsm 管理（见 README 的 150ms 说明）。
 - 不做并发写保护，假设同一时刻只有一个 lsm 进程写配置。
 - `ps` 只显示配置中登记的服务，配置已删除但 PID 文件残留的服务不可见。
-
-[Unreleased]: https://github.com/LiZeC123/lsm/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/LiZeC123/lsm/releases/tag/v0.2.0
-[0.1.0]: https://github.com/LiZeC123/lsm/releases/tag/v0.1.0
